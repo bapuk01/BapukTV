@@ -10,18 +10,6 @@ https://www.donationalerts.com/r/bapuk01
 
 Демо-данные, настоящих каналов на кадрах нет.
 
-| | |
-|---|---|
-| ![Главный экран](docs/screenshots/01-main.png) | ![Поиск](docs/screenshots/02-search.png) |
-| Главный экран: группы слева, каналы справа | Поиск по названию |
-| ![Плейлисты](docs/screenshots/03-playlists.png) | ![Настройки](docs/screenshots/08-settings.png) |
-| Плейлисты: по ссылке или из файла | Настройки |
-| ![Плеер](docs/screenshots/04-player.png) | ![Категории в плеере](docs/screenshots/05-player-categories.png) |
-| Плеер с информацией о канале | Категории поверх видео |
-| ![Громкость](docs/screenshots/06-gesture-volume.png) | ![Яркость](docs/screenshots/07-gesture-brightness.png) |
-| Громкость: свайп по правой половине (планшет) | Яркость: свайп по левой половине (планшет) |
-
-### На планшете
 
 | | |
 |---|---|
