@@ -21,6 +21,15 @@ https://www.donationalerts.com/r/bapuk01
 | ![Громкость](docs/screenshots/06-gesture-volume.png) | ![Яркость](docs/screenshots/07-gesture-brightness.png) |
 | Громкость: свайп по правой половине (планшет) | Яркость: свайп по левой половине (планшет) |
 
+### На планшете
+
+| | |
+|---|---|
+| ![Все каналы](docs/promo/promo-01-all-channels.png) | ![Избранное](docs/promo/promo-02-favorites.png) |
+| ![Поиск](docs/promo/promo-03-search.png) | ![Плеер](docs/promo/promo-04-player.png) |
+| ![Категории](docs/promo/promo-05-categories.png) | ![Громкость](docs/promo/promo-06-volume.png) |
+| ![Яркость](docs/promo/promo-07-brightness.png) | ![Запуск под себя](docs/promo/promo-08-settings.png) |
+
 ## Что умеет
 
 - Плейлисты M3U/M3U8 **по ссылке** или **из файла** (несколько плейлистов, переключение, обновление, переименование, удаление). Встроенных плейлистов и каналов в приложении нет — смотрите свои.
