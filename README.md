@@ -38,8 +38,11 @@
 
 ## Установка
 
-Скачайте `BapukTV-<версия>-open-release.apk` со страницы [Releases](../../releases) и установите на ТВ
+Скачайте [**BapukTV.apk**](BapukTV.apk?raw=true) (последняя версия, лежит прямо в корне репозитория)
+или нужную версию со страницы [Releases](../../releases) и установите на ТВ
 (через файловый менеджер, «Send files to TV» или `adb install`). Нужно разрешить установку из неизвестных источников.
+
+Прямая ссылка для загрузки на ТВ или по QR-коду: `https://github.com/bapuk01/BapukTV/raw/main/BapukTV.apk`
 
 ## Сборка
 
