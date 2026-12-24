@@ -2,7 +2,7 @@
 
 Быстрый и простой IPTV-плеер для **Android TV** и **планшетов на Android** (5.0+).
 
-##Поддержка автора
+## Поддержка автора
 
 https://www.donationalerts.com/r/bapuk01
 
