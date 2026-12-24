@@ -9,12 +9,8 @@ https://www.donationalerts.com/r/bapuk01
 
 ## Скриншоты
 
-| | |
-|---|---|
-| ![Все каналы](docs/promo/promo-01-all-channels.png) | ![Избранное](docs/promo/promo-02-favorites.png) |
-| ![Поиск](docs/promo/promo-03-search.png) | ![Плеер](docs/promo/promo-04-player.png) |
-| ![Категории](docs/promo/promo-05-categories.png) | ![Громкость](docs/promo/promo-06-volume.png) |
-| ![Яркость](docs/promo/promo-07-brightness.png) | ![Запуск под себя](docs/promo/promo-08-settings.png) |
+![BapukTV на планшете](docs/screenshots.gif)
+
 
 ## Возможности
 
