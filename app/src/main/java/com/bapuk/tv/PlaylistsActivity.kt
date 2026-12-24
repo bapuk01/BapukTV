@@ -1,7 +1,6 @@
 package com.bapuk.tv
 
 import android.Manifest
-import androidx.activity.ComponentActivity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -26,7 +25,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.File
 
-class PlaylistsActivity : ComponentActivity() {
+class PlaylistsActivity : BaseActivity() {
 
     private val scope = MainScope()
     private lateinit var listView: RecyclerView
@@ -62,6 +61,9 @@ class PlaylistsActivity : ComponentActivity() {
             presetsBox.visibility = View.GONE
             findViewById<View>(R.id.presetsHeader).visibility = View.GONE
             findViewById<View>(R.id.ownHeader).visibility = View.GONE
+            // Заголовок скрыт — возвращаем отступ между названием экрана и кнопками
+            (findViewById<View>(R.id.ownRow).layoutParams as ViewGroup.MarginLayoutParams).topMargin =
+                (16 * resources.displayMetrics.density).toInt()
         }
 
         refreshList()

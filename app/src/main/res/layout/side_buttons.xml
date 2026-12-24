@@ -16,6 +16,7 @@
         android:id="@+id/btnPlaylists"
         style="@style/SideButton"
         android:layout_marginStart="6dp"
+        android:layout_weight="1.15"
         android:drawableStart="@drawable/ic_list"
         android:text="@string/playlists" />
 </LinearLayout>

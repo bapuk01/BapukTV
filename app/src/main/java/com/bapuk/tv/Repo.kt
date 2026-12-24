@@ -28,6 +28,33 @@ data class Playlist(
 
 enum class StartMode { LIST, LAST, FAVORITE, CHANNEL }
 
+/** Масштаб видео в плеере. */
+enum class VideoScale {
+    /** Вписать целиком, по бокам/сверху могут быть полосы */
+    FIT,
+    /** Заполнить экран с обрезкой краёв */
+    ZOOM,
+    /** Растянуть на весь экран, меняя пропорции */
+    STRETCH,
+    R16_9,
+    R4_3;
+
+    fun label(context: Context): String = context.getString(
+        when (this) {
+            FIT -> R.string.scale_fit
+            ZOOM -> R.string.scale_zoom
+            STRETCH -> R.string.scale_stretch
+            R16_9 -> R.string.scale_16_9
+            R4_3 -> R.string.scale_4_3
+        }
+    )
+
+    fun next() = entries[(ordinal + 1) % entries.size]
+}
+
+/** Доступные размеры интерфейса (множитель плотности экрана). */
+val UI_SCALES = floatArrayOf(0.85f, 1f, 1.2f, 1.4f)
+
 /** Хранилище плейлистов, избранного и последнего канала. */
 object Repo {
     private const val UA = "BapukTV/1.0 (Linux; Android)"
@@ -165,6 +192,17 @@ object Repo {
         get() = runCatching { StartMode.valueOf(prefs.getString("start_mode", null)!!) }
             .getOrDefault(StartMode.LIST)
         set(value) = prefs.edit().putString("start_mode", value.name).apply()
+
+    /** Масштаб видео в плеере (запоминается) */
+    var videoScale: VideoScale
+        get() = runCatching { VideoScale.valueOf(prefs.getString("video_scale", null)!!) }
+            .getOrDefault(VideoScale.FIT)
+        set(value) = prefs.edit().putString("video_scale", value.name).apply()
+
+    /** Размер интерфейса: 0.85 / 1 / 1.2 / 1.4 (1 — как задумано) */
+    var uiScale: Float
+        get() = prefs.getFloat("ui_scale", 1f).takeIf { s -> UI_SCALES.any { it == s } } ?: 1f
+        set(value) = prefs.edit().putFloat("ui_scale", value).apply()
 
     /** Яркость в плеере, заданная жестом (0..1); -1 — системная */
     var playerBrightness: Float

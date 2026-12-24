@@ -1,7 +1,6 @@
 package com.bapuk.tv
 
 import android.annotation.SuppressLint
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import android.content.Intent
 import android.os.Bundle
@@ -21,7 +20,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : BaseActivity() {
 
     private val scope = MainScope()
 

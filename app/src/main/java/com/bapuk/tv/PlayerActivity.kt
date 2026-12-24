@@ -1,7 +1,6 @@
 package com.bapuk.tv
 
 import android.annotation.SuppressLint
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import android.media.AudioManager
 import android.os.Build
@@ -12,6 +11,7 @@ import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.ViewGroup
 import android.view.View
 import android.view.WindowManager
 import android.provider.Settings
@@ -44,7 +44,7 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @androidx.annotation.OptIn(UnstableApi::class)
-class PlayerActivity : ComponentActivity() {
+class PlayerActivity : BaseActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
 
@@ -64,6 +64,7 @@ class PlayerActivity : ComponentActivity() {
     private lateinit var listView: RecyclerView
     private lateinit var listAdapter: ChannelAdapter
     private lateinit var gestureBadge: View
+    private lateinit var scaleBadge: TextView
     private lateinit var gestureIcon: ImageView
     private lateinit var gestureBar: ProgressBar
     private lateinit var gestureValue: TextView
@@ -119,6 +120,12 @@ class PlayerActivity : ComponentActivity() {
         listTitle = findViewById(R.id.listTitle)
         listView = findViewById(R.id.list)
         gestureBadge = findViewById(R.id.gestureBadge)
+        scaleBadge = findViewById(R.id.scaleBadge)
+        applyScale()
+        findViewById<View>(R.id.root).addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
+            // Поворот экрана, split-screen: пропорции 16:9 и 4:3 нужно пересчитать
+            if (r - l != or - ol || b - t != ob - ot) applyScale()
+        }
         gestureIcon = findViewById(R.id.gestureIcon)
         gestureBar = findViewById(R.id.gestureBar)
         gestureValue = findViewById(R.id.gestureValue)
@@ -358,11 +365,14 @@ class PlayerActivity : ComponentActivity() {
 
     private fun updateTech(size: VideoSize?) {
         val h = size?.height ?: 0
-        infoTech.text = when {
+        val resolution = when {
             index != tunedIndex || h == 0 -> ""
             h >= 2000 -> "4K"
             else -> "${h}p"
         }
+        // Вторая строка — текущий масштаб и подсказка, как его сменить
+        val scale = getString(R.string.scale_hint, Repo.videoScale.label(this))
+        infoTech.text = if (resolution.isEmpty()) scale else "$resolution\n$scale"
     }
 
     private fun showChannelList() {
@@ -482,9 +492,46 @@ class PlayerActivity : ComponentActivity() {
         switchTo(pos, immediate = true)
     }
 
-    private fun toggleZoom() {
-        videoView.resizeMode = if (videoView.resizeMode == AspectRatioFrameLayout.RESIZE_MODE_FIT)
-            AspectRatioFrameLayout.RESIZE_MODE_ZOOM else AspectRatioFrameLayout.RESIZE_MODE_FIT
+    // ---------- Масштаб видео ----------
+
+    private val hideScaleBadge = Runnable { scaleBadge.visibility = View.GONE }
+
+    /** Следующий режим масштаба: вписать → заполнить → растянуть → 16:9 → 4:3 → … */
+    private fun cycleScale() {
+        val next = Repo.videoScale.next()
+        Repo.videoScale = next
+        applyScale()
+        scaleBadge.text = getString(R.string.scale_badge, next.label(this))
+        scaleBadge.visibility = View.VISIBLE
+        handler.removeCallbacks(hideScaleBadge)
+        handler.postDelayed(hideScaleBadge, SCALE_BADGE_TIMEOUT)
+    }
+
+    private fun applyScale() {
+        val root = findViewById<View>(R.id.root)
+        var width = ViewGroup.LayoutParams.MATCH_PARENT
+        var height = ViewGroup.LayoutParams.MATCH_PARENT
+        when (val scale = Repo.videoScale) {
+            VideoScale.FIT -> videoView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            VideoScale.ZOOM -> videoView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+            VideoScale.STRETCH -> videoView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+            VideoScale.R16_9, VideoScale.R4_3 -> {
+                // Видео растягивается на область нужных пропорций, вписанную в экран
+                val ratio = if (scale == VideoScale.R16_9) 16f / 9f else 4f / 3f
+                videoView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FILL
+                if (root.width > 0 && root.height > 0) {
+                    width = minOf(root.width.toFloat(), root.height * ratio).roundToInt()
+                    height = (width / ratio).roundToInt()
+                }
+            }
+        }
+        val lp = videoView.layoutParams as FrameLayout.LayoutParams
+        if (lp.width != width || lp.height != height || lp.gravity != Gravity.CENTER) {
+            lp.width = width
+            lp.height = height
+            lp.gravity = Gravity.CENTER
+            videoView.layoutParams = lp
+        }
     }
 
     // ---------- Пульт ----------
@@ -518,9 +565,17 @@ class PlayerActivity : ComponentActivity() {
                     handler.removeCallbacks(digitsRunnable); applyDigits()
                 } else showChannelList()
             }
-            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_INFO -> showInfo()
+            // → показывает информацию, → ещё раз (пока она на экране) меняет масштаб видео
+            KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                if (info.visibility == View.VISIBLE) cycleScale()
+                showInfo()
+            }
+            KeyEvent.KEYCODE_INFO -> showInfo()
             KeyEvent.KEYCODE_LAST_CHANNEL -> if (previousIndex >= 0) switchTo(previousIndex, immediate = true)
-            KeyEvent.KEYCODE_PROG_RED, KeyEvent.KEYCODE_TV_ZOOM_MODE -> toggleZoom()
+            KeyEvent.KEYCODE_PROG_RED, KeyEvent.KEYCODE_TV_ZOOM_MODE -> {
+                cycleScale()
+                showInfo()
+            }
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> onDigit(keyCode - KeyEvent.KEYCODE_0)
             in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 -> onDigit(keyCode - KeyEvent.KEYCODE_NUMPAD_0)
             else -> return super.onKeyDown(keyCode, event)
@@ -570,7 +625,7 @@ class PlayerActivity : ComponentActivity() {
             }
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                toggleZoom()
+                cycleScale()
                 return true
             }
 
@@ -708,6 +763,7 @@ class PlayerActivity : ComponentActivity() {
         private const val LIST_TIMEOUT = 15_000L
         private const val DIGITS_TIMEOUT = 1_500L
         private const val BADGE_TIMEOUT = 800L
+        private const val SCALE_BADGE_TIMEOUT = 1_800L
         private const val MIN_BRIGHTNESS = 0.02f
     }
 }

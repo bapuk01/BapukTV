@@ -17,13 +17,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.ComponentActivity
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
-class SettingsActivity : ComponentActivity() {
+class SettingsActivity : BaseActivity() {
 
     private val scope = MainScope()
     private lateinit var options: LinearLayout
@@ -32,6 +31,14 @@ class SettingsActivity : ComponentActivity() {
     /** Строки вариантов «При запуске» в порядке StartMode */
     private val rows = HashMap<StartMode, View>()
     private lateinit var bootRow: View
+    private lateinit var scaleRow: View
+    private lateinit var uiRow: View
+    private var uiChanged = false
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean("uiChanged", uiChanged)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,13 +55,33 @@ class SettingsActivity : ComponentActivity() {
             it.setOnClickListener { onBootClick() }
             findViewById<FrameLayout>(R.id.bootOption).addView(it)
         }
+        scaleRow = layoutInflater.inflate(R.layout.item_playlist, findViewById(R.id.videoOption), false).also {
+            it.setOnClickListener {
+                // Масштаб видео: вписать → заполнить → растянуть → 16:9 → 4:3
+                Repo.videoScale = Repo.videoScale.next()
+                bindRows()
+            }
+            findViewById<FrameLayout>(R.id.videoOption).addView(it)
+        }
+        uiRow = layoutInflater.inflate(R.layout.item_playlist, findViewById(R.id.uiOption), false).also {
+            it.setOnClickListener {
+                // Следующий размер по кругу; экран перерисовывается сразу
+                val i = UI_SCALES.indexOfFirst { it == Repo.uiScale }.coerceAtLeast(0)
+                Repo.uiScale = UI_SCALES[(i + 1) % UI_SCALES.size]
+                uiChanged = true
+                recreate()
+            }
+            findViewById<FrameLayout>(R.id.uiOption).addView(it)
+        }
         runCatching {
             val v = packageManager.getPackageInfo(packageName, 0).versionName
             findViewById<TextView>(R.id.version).text = "${getString(R.string.app_name)} $v"
         }
 
         bindRows()
-        rows[Repo.startMode]?.requestFocus()
+        // После смены размера интерфейса остаёмся на той же строке
+        uiChanged = savedInstanceState?.getBoolean("uiChanged") == true
+        if (uiChanged) uiRow.requestFocus() else rows[Repo.startMode]?.requestFocus()
 
         // Названия каналов нужны для подписей «Сейчас: …»
         scope.launch {
@@ -167,6 +194,15 @@ class SettingsActivity : ComponentActivity() {
                 if (mode == current) View.VISIBLE else View.INVISIBLE
         }
 
+        scaleRow.findViewById<TextView>(R.id.name).setText(R.string.video_scale)
+        scaleRow.findViewById<TextView>(R.id.details).text =
+            getString(R.string.video_scale_value, Repo.videoScale.label(this))
+        scaleRow.findViewById<ImageView>(R.id.check).visibility = View.GONE
+
+        uiRow.findViewById<TextView>(R.id.name).setText(R.string.ui_size)
+        uiRow.findViewById<TextView>(R.id.details).text = getString(R.string.ui_size_value, uiSizeLabel(Repo.uiScale))
+        uiRow.findViewById<ImageView>(R.id.check).visibility = View.GONE
+
         val bootOn = Repo.autoStartOnBoot
         bootRow.findViewById<TextView>(R.id.name).setText(R.string.boot_start)
         bootRow.findViewById<TextView>(R.id.details).setText(
@@ -180,6 +216,15 @@ class SettingsActivity : ComponentActivity() {
     }
 
     private fun Channel.label() = "$number. $name"
+
+    private fun uiSizeLabel(scale: Float) = getString(
+        when (scale) {
+            UI_SCALES[0] -> R.string.ui_size_small
+            UI_SCALES[2] -> R.string.ui_size_large
+            UI_SCALES[3] -> R.string.ui_size_xlarge
+            else -> R.string.ui_size_normal
+        }
+    )
 
     // ---------- Выбор канала ----------
 

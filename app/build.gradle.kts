@@ -4,8 +4,8 @@ plugins {
 }
 
 // Версия приложения: увеличивается с каждым обновлением (см. CHANGELOG.md)
-val appVersionCode = 8
-val appVersionName = "1.5"
+val appVersionCode = 9
+val appVersionName = "1.6"
 
 base {
     // APK получает имя с версией и сборкой: BapukTV-<версия>-<open|full>-release.apk
